@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dasbor Guru · Pahlawan Smart Adventure</title>
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<!-- guru.css dimuat SEBELUM Bootstrap: dipakai sebagai cadangan jika CDN tidak terjangkau (offline) -->
+<link rel="stylesheet" href="/guru/guru.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" crossorigin="anonymous">
+<link rel="stylesheet" href="/guru/guru-theme.css">
+</head>
+<body>
+<div id="login" class="login-wrap">
+  <form class="card login-card" id="login-form" autocomplete="off">
+    <div class="card-body">
+      <h1 class="h4 mb-1">Dasbor Guru</h1>
+      <p class="text-muted small mb-3">Pahlawan Smart Adventure</p>
+      <label class="form-label" for="pin">PIN guru</label>
+      <input class="form-control mb-3" id="pin" type="password" inputmode="numeric" autocomplete="current-password" required autofocus>
+      <div class="alert alert-danger py-2" id="login-err" hidden></div>
+      <button class="btn btn-primary w-100" type="submit">Masuk</button>
+      <p class="small text-muted mt-3 mb-0">PIN bawaan: <code>guru123</code>. Ganti lewat variabel lingkungan <code>ADMIN_PIN</code>.</p>
+    </div>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <nav class="topnav">
+    <strong>Dasbor Guru</strong>
+    <span class="grow"></span>
+    <a class="btn btn-outline-light btn-sm" href="/">Buka game</a>
+    <button class="btn btn-outline-light btn-sm" id="btn-logout">Keluar</button>
+  </nav>
+  <main class="wrap">
+    <div class="tabs nav nav-tabs" role="tablist">
+      <button class="nav-link active" data-tab="summary" role="tab">Ringkasan</button>
+      <button class="nav-link" data-tab="questions" role="tab">Bank soal</button>
+      <button class="nav-link" data-tab="games" role="tab">Riwayat game</button>
+      <button class="nav-link" data-tab="stats" role="tab">Statistik soal</button>
+    </div>
+
+    <section id="tab-summary" class="tabpane">
+      <div class="stats" id="stat-cards"></div>
+      <h2 class="h5 mt-4">Per mata pelajaran</h2>
+      <div class="table-responsive"><table class="table table-striped" id="tbl-subject"></table></div>
+    </section>
+
+    <section id="tab-questions" class="tabpane" hidden>
+      <div class="toolbar">
+        <select class="form-select" id="f-subject"><option value="">Semua mapel</option><option value="math">Matematika</option><option value="english">Bahasa Inggris</option></select>
+        <select class="form-select" id="f-level"><option value="">Semua level</option><option>1</option><option>2</option><option>3</option></select>
+        <input class="form-control grow" id="f-q" type="search" placeholder="Cari teks soal…">
+        <button class="btn btn-primary" id="btn-add">+ Tambah soal</button>
+      </div>
+      <p class="text-muted small" id="q-count"></p>
+      <div class="table-responsive"><table class="table table-striped align-middle" id="tbl-q"></table></div>
+    </section>
+
+    <section id="tab-games" class="tabpane" hidden>
+      <div class="toolbar"><span class="grow"></span><button class="btn btn-outline-secondary" id="btn-csv">Unduh CSV</button></div>
+      <div class="table-responsive"><table class="table table-striped align-middle" id="tbl-games"></table></div>
+    </section>
+
+    <section id="tab-stats" class="tabpane" hidden>
+      <p class="text-muted small">Soal diurutkan dari yang paling sulit (persentase benar paling rendah). Gunakan untuk menemukan materi yang perlu dibahas ulang.</p>
+      <div class="table-responsive"><table class="table table-striped align-middle" id="tbl-stats"></table></div>
+    </section>
+  </main>
+</div>
+
+<dialog id="dlg">
+  <form id="q-form" method="dialog">
+    <h2 class="h5" id="dlg-title">Soal</h2>
+    <div class="row2">
+      <label>Mata pelajaran<select class="form-select" id="q-subject"><option value="math">Matematika</option><option value="english">Bahasa Inggris</option></select></label>
+      <label>Level<select class="form-select" id="q-level"><option>1</option><option>2</option><option>3</option></select></label>
+    </div>
+    <label class="block">Teks soal<textarea class="form-control" id="q-text" rows="3" maxlength="500" required></textarea></label>
+    <fieldset class="opts"><legend>Pilihan jawaban (pilih satu sebagai kunci)</legend>
+      <div class="optrow"><input type="radio" name="ans" value="0" checked aria-label="Kunci A"><input class="form-control" id="q-o0" maxlength="200" placeholder="A" required></div>
+      <div class="optrow"><input type="radio" name="ans" value="1" aria-label="Kunci B"><input class="form-control" id="q-o1" maxlength="200" placeholder="B" required></div>
+      <div class="optrow"><input type="radio" name="ans" value="2" aria-label="Kunci C"><input class="form-control" id="q-o2" maxlength="200" placeholder="C" required></div>
+      <div class="optrow"><input type="radio" name="ans" value="3" aria-label="Kunci D"><input class="form-control" id="q-o3" maxlength="200" placeholder="D" required></div>
+    </fieldset>
+    <label class="block">Pembahasan (ditampilkan setelah menjawab)<textarea class="form-control" id="q-expl" rows="2" maxlength="500"></textarea></label>
+    <label class="chk"><input type="checkbox" id="q-active" checked> Aktif (dipakai di game)</label>
+    <div class="alert alert-danger py-2" id="q-err" hidden></div>
+    <div class="actions"><button type="button" class="btn btn-outline-secondary" id="q-cancel">Batal</button><button type="submit" class="btn btn-primary">Simpan</button></div>
+  </form>
+</dialog>
+<div id="gtoast" class="gtoast" role="status"></div>
+<script src="/guru/guru.js"></script>
+</body>
+</html>

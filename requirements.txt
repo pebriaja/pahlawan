@@ -1,0 +1,4 @@
+fastapi>=0.110
+uvicorn[standard]>=0.27
+# opsional: jendela desktop sendiri (tanpa browser)
+# pywebview>=5.0
